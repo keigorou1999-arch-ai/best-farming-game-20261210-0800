@@ -252,7 +252,7 @@ function swingAngle(swing) {
 export function drawFarmer(ctx, player, tool, swing) {
   ctx.save();
   ctx.translate(Math.round(player.x), Math.round(player.y) + 10);
-  ctx.scale(1.35, 1.35);
+  ctx.scale(1.5, 1.5);
   drawFarmerBody(ctx, player, tool, swing);
   ctx.restore();
 }

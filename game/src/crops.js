@@ -74,6 +74,16 @@ export function growOvernight(plant, watered, flooded) {
   return isRipe(plant) ? 'ripe' : 'grew';
 }
 
+/**
+ * The last day a crop sown on `day` can still be cut before its seasons run out (the season
+ * turns at the night of day 7, 14, 21, 28), and whether `days` watered nights fit before it.
+ */
+export function seasonRoom(type, day, seasonOf, yearDays) {
+  let last = day;
+  while (last < yearDays && CROPS[type].seasons.includes(seasonOf(last + 1))) last += 1;
+  return { last, fits: day + CROPS[type].days <= last };
+}
+
 export function newPlant(type) {
   return { type, growth: 0, dead: null };
 }

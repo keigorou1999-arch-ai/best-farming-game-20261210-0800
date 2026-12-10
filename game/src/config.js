@@ -27,7 +27,11 @@ export const PLACES = {
   crate: { col: 8, row: 2, w: 1, h: 1 },
   barn: { col: 16, row: 0, w: 4, h: 3 },
   pond: { col: 21, row: 1, w: 3, h: 2 },
+  scarecrow: { col: 15, row: 8, w: 1, h: 1 },
+  jetty: { col: 20, row: 13, w: 1, h: 2 },
 };
+/** The jetty runs out from the saltings into the channel; the boat rides the tide beside it. */
+export const JETTY = { col: 20, row: 13, length: 4 };
 /** The fenced duck run beside the pond: ducks wander here and lay here. */
 export const DUCK_RUN = { col: 20, row: 3, w: 4, h: 3 };
 

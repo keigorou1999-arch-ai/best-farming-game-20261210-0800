@@ -126,6 +126,23 @@ try {
   await b.sleep(2600);
   await frame('07-hover-saltings');
 
+  // Reload: the title offers to continue the saved farm.
+  const savedDay = await state('g.day');
+  await b.goto(`http://127.0.0.1:${port}/?seed=5`);
+  await b.key('Enter');
+  check('continue restores the saved day', (await state('g.day')) === savedDay, `day ${await state('g.day')}`);
+
+  // Sleep through the rest of the year to the Dyke Reeve's reckoning.
+  for (let guard = 0; guard < 90 && (await state('ui.mode')) !== 'ledger'; guard += 1) {
+    if ((await state('ui.mode')) === 'play') await b.key('KeyZ');
+    else await b.key('Space');
+  }
+  check('year ends at the ledger', (await state('ui.mode')) === 'ledger', `mode ${await state('ui.mode')} day ${await state('g.day')}`);
+  check('lease unpaid with a bare farm', (await state('g.over.paid')) === false);
+  await frame('08-ledger');
+  await b.key('Enter');
+  check('a new year starts', (await state('ui.mode + g.day')) === 'play1');
+
   check('no page errors', b.logs.length === 0, b.logs.join(' | '));
 } finally {
   b.close();

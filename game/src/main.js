@@ -1,10 +1,10 @@
 // Ebb Acre: boot, the frame loop and the screens' controls. Rules live in farm/crops/calendar/
 // day/economy/tools; drawing lives in render/. This file only routes input to them and draws.
-import { COLS, MAP, PANEL, PLACES, ROWS, TILE, VIEW, HOTBAR } from './config.js';
+import { COLS, HOTBAR, MAP, PANEL, ROWS, TILE, VIEW, YEAR_DAYS } from './config.js';
 import { addDuck, addSheep, gatherEggs, updateAnimals } from './animals.js';
 import { sfx } from './audio.js';
 import { seasonIndex } from './calendar.js';
-import { CROPS, CROP_IDS, STAGE_NAMES, stageOf } from './crops.js';
+import { CROPS, CROP_IDS, STAGE_NAMES, seasonRoom, stageOf } from './crops.js';
 import { endDay, tickClock, tideRowNow } from './day.js';
 import { buyProblem, loadCrate, pay, SHOP } from './economy.js';
 import { placeAt, reclaim, tileAt } from './farm.js';
@@ -123,6 +123,7 @@ function land(swing) {
   sfx[result.fx]?.();
   for (const tile of result.tiles ?? [{ col: swing.col, row: swing.row }]) burst(ui.fx, result.fx, tile.col, tile.row, game.rng);
   if (result.text) floatWord(ui.fx, result.text, (swing.col + 0.5) * TILE, swing.row * TILE);
+  if (result.warning) say(result.warning, 3.5);
 }
 
 function useAt(col, row) {
@@ -161,7 +162,9 @@ function cycleSeed(step) {
   game.seedType = CROP_IDS[(i + step + CROP_IDS.length) % CROP_IDS.length];
   game.selected = 'seed';
   const def = CROPS[game.seedType];
-  say(`${def.name} seed (${game.seeds[game.seedType] ?? 0}): ${def.days} nights, ${def.note}${def.seasons.includes(seasonIndex(game.day)) ? '' : ' (out of season)'}`);
+  const room = seasonRoom(game.seedType, game.day, seasonIndex, YEAR_DAYS);
+  const when = !def.seasons.includes(seasonIndex(game.day)) ? 'out of season' : room.fits ? `cut by Day ${room.last}` : `too late: season ends Day ${room.last}`;
+  say(`${def.name} seed (${game.seeds[game.seedType] ?? 0}): ${def.days} nights, ${when}. ${def.note}`, 3.5);
 }
 
 function buy(item) {

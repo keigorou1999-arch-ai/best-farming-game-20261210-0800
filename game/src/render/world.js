@@ -4,7 +4,7 @@ import { FONT, MAP, PALETTE as P, TILE } from '../config.js';
 import { isRainy } from '../calendar.js';
 import { drawFx } from '../fx.js';
 import { swingProgress } from '../player.js';
-import { drawBuildings, drawTerrain, drawTide } from './terrain.js';
+import { drawBuildings, drawShore, drawTerrain, drawTide } from './terrain.js';
 import { drawDuck, drawEgg, drawFarmer, drawPlant, drawSheep } from './sprites.js';
 
 function drawAim(ctx, aim, ok) {
@@ -55,6 +55,7 @@ export function drawWorld(ctx, game, view) {
     if (tile.plant !== null) drawPlant(ctx, tile.plant, tile.col, tile.row, sway * ((tile.col + tile.row) % 2 ? 1 : -1));
   }
   drawTide(ctx, game.farm.dykeRow, view.tide, view.time);
+  drawShore(ctx, game, view.time, view.tide);
   drawBuildings(ctx, game, view.time);
   if (view.aim !== null) drawAim(ctx, view.aim, view.aim.ok);
 

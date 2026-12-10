@@ -97,6 +97,11 @@ export function stageShot(name, seed) {
     game.selected = 'sickle';
     place(game, 5, 10, { x: 0, y: 1 });
     waterFields(game);
+    // Flood tide: the flock has climbed onto the dyke, as updateAnimals sends it.
+    game.animals.sheep.forEach((sheep, i) => {
+      sheep.x = (15 + i * 2.5) * TILE;
+      sheep.y = (game.farm.dykeRow + 0.4) * TILE;
+    });
     return { game, mode: 'play', aim: { col: 5, row: 11 }, swing: 0.15, tideOverride: 11.6, words: [] };
   }
   if (name === 'shop') {

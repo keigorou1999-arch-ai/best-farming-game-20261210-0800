@@ -1,16 +1,16 @@
 // What each tool does where it lands: the hoe tills, the can waters (or fills at the well),
 // the seed bag sows, the sickle cuts ripe crops and shears full fleeces. Each use returns a
 // result the caller turns into words, sound and sparks.
-import { TILE } from './config.js';
+import { TILE, YEAR_DAYS } from './config.js';
 import { seasonIndex } from './calendar.js';
-import { CROPS } from './crops.js';
+import { CROPS, seasonRoom } from './crops.js';
 import { canTill, cut, placeAt, sow, sowProblem, tileAt, till, water } from './farm.js';
 import { sheepToShear } from './animals.js';
 import { canCapacity } from './state.js';
 
 export const TOOLS = [
-  { id: 'hoe', key: '1', name: 'Hoe', energy: 2 },
-  { id: 'can', key: '2', name: 'Can', energy: 1 },
+  { id: 'hoe', key: '1', name: 'Hoe', energy: 3 },
+  { id: 'can', key: '2', name: 'Can', energy: 2 },
   { id: 'seed', key: '3', name: 'Seed bag', energy: 0 },
   { id: 'sickle', key: '4', name: 'Sickle', energy: 1 },
 ];
@@ -71,7 +71,9 @@ export function useTool(game, toolId, col, row) {
     if (problem !== null) return { ok: false, text: problem, fx: 'none' };
     sow(tile, type);
     game.seeds[type] -= 1;
-    return { ok: true, text: null, fx: 'sow', tiles: [tile] };
+    const room = seasonRoom(type, game.day, seasonIndex, YEAR_DAYS);
+    const warning = room.fits ? null : `Risky: ${CROPS[type].name} needs ${CROPS[type].days} nights, its season ends after Day ${room.last}`;
+    return { ok: true, text: null, warning, fx: 'sow', tiles: [tile] };
   }
 
   // The sickle: a full fleece near the aim first, then the crop on the tile.
