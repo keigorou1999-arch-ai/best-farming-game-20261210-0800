@@ -121,17 +121,27 @@ export function stageShot(name, seed) {
   }
   // The cover: Day 10, mid-morning in Bloom, the farmer swinging a hoe into fresh ground.
   const game = play(seed, 10);
-  game.minutes = 10 * 60 + 40;
+  // Mid-afternoon, an hour before high water: the tide is creeping over the saltings.
+  game.minutes = highWaterTime(game.day, game.seed) - 50;
   game.selected = 'hoe';
   waterFields(game);
   block(game, 2, 7, 7, 8, (tile) => {
     tile.wet = false;
   });
+  // The morning's work so far: two tiles of barley and two of flax cut, the eggs picked up.
+  cutBlock(2, 3, 5, 5)(game);
+  cutBlock(13, 14, 5, 5)(game);
+  const eggs = game.animals.eggs.length;
+  game.store.egg = (game.store.egg ?? 0) + eggs;
+  game.animals.eggs = [];
+  game.animals.sheep.forEach((sheep, i) => {
+    sheep.x = (10.5 + i * 3) * TILE;
+    sheep.y = (game.farm.dykeRow + 1.6) * TILE;
+  });
   place(game, 9, 8, { x: -1, y: 0 });
-  game.store.barley = (game.store.barley ?? 0) + 4;
-  game.store.egg = (game.store.egg ?? 0) + 2;
   return {
-    game, mode: 'play', aim: { col: 8, row: 8 }, swing: 0.62, words: [{ text: '+2 Eggs', col: 21, row: 4 }],
-    hint: { col: 3, row: 7 },
+    game, mode: 'play', aim: { col: 8, row: 8 }, swing: 0.62,
+    words: eggs > 0 ? [{ text: `+${eggs} Egg${eggs > 1 ? 's' : ''}`, col: 21, row: 4 }] : [],
+    hint: { col: 1, row: 13 },
   };
 }
