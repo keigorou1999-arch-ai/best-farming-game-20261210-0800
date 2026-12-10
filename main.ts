@@ -30,7 +30,9 @@ copyFolder('game');
 copyFolder('screenshots');
 
 try {
-  writeFileSync(join(outDir, 'dossier.json'), buildDossier(outDir, GATE_CAPS));
+  const dossier = buildDossier(outDir, GATE_CAPS);
+  writeFileSync(join(outDir, 'dossier.json'), dossier);
+  console.log(`main.ts: wrote game/, screenshots/ and dossier.json (${dossier.byteLength} bytes) to ${outDir}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(`main.ts: no dossier.json written: ${err.message}`);
